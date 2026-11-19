@@ -1,0 +1,22 @@
+# Dataset YOLOv8-seg untuk food.ai
+# Struktur:
+#   dataset/images/{train,val}/*.jpg
+#   dataset/labels/{train,val}/*.txt   (polygon segmentasi, satu baris per instance)
+#
+# Latih:
+#   yolo segment train model=yolov8n-seg.pt data=training/data.yaml imgsz=640 epochs=100
+#
+# Salin hasil runs/segment/train/weights/best.pt ke fastapi_service/weights/best.pt
+
+path: ../dataset
+train: images/train
+val: images/val
+
+names:
+  0: daging_sapi
+  1: daging_babi
+  2: daging_ayam
+  3: sosis_babi
+  4: sosis_sapi
+  5: alkohol_botol
+  6: makanan_kemasan

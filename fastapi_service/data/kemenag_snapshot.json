@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "source": "Contoh prototipe food.ai",
+    "official": false,
+    "demo": true,
+    "updated_at": "2026-11-11",
+    "note": "Data contoh untuk menguji alur verifikasi. Bukan salinan database Kemenag/BPJPH dan tidak boleh dipakai sebagai bukti sertifikasi. Ganti dengan hasil impor resmi melalui scripts/import_kemenag.py."
+  },
+  "records": [
+    {
+      "certificate_number": "ID0010000000001",
+      "product_name": "Sosis Sapi Contoh",
+      "company": "PT Contoh Pangan Nusantara",
+      "barcode": "8990000000001",
+      "product_type": "Olahan daging",
+      "valid_until": "2029-12-31",
+      "status": "HALAL"
+    },
+    {
+      "certificate_number": "ID0010000000003",
+      "product_name": "Biskuit Cokelat Contoh",
+      "company": "PT Contoh Biskuit Sejahtera",
+      "barcode": "8990000000003",
+      "product_type": "Makanan ringan",
+      "valid_until": "2020-01-01",
+      "status": "HALAL"
+    },
+    {
+      "certificate_number": "ID0010000000004",
+      "product_name": "Mie Instan Contoh",
+      "company": "PT Contoh Mi Sejahtera",
+      "product_type": "Makanan instan",
+      "valid_until": "2028-06-30",
+      "status": "HALAL"
+    }
+  ]
+}

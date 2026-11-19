@@ -1,0 +1,86 @@
+{
+  "version": "1.0.0",
+  "disclaimer": "Basis data contoh untuk prototipe. Status barcode di bawah ini fiktif dan tidak boleh dipakai sebagai bukti sertifikasi. Verifikasi resmi tetap melalui BPJPH/LPPOM MUI.",
+  "classes": {
+    "daging_sapi": {
+      "display_name": "Daging sapi",
+      "status": "HALAL",
+      "reason": "Daging sapi termasuk bahan yang halal selama disembelih sesuai syariat dan tidak tercemar bahan haram.",
+      "aliases": ["beef", "sapi", "daging sapi"]
+    },
+    "daging_babi": {
+      "display_name": "Daging babi",
+      "status": "HARAM",
+      "reason": "Daging babi dan seluruh turunannya haram dikonsumsi menurut QS Al-Baqarah ayat 173.",
+      "aliases": ["pork", "babi", "daging babi", "wild boar"]
+    },
+    "daging_ayam": {
+      "display_name": "Daging ayam",
+      "status": "HALAL",
+      "reason": "Daging ayam halal selama disembelih sesuai syariat dan tidak tercampur bahan haram.",
+      "aliases": ["chicken", "ayam", "daging ayam"]
+    },
+    "sosis_babi": {
+      "display_name": "Sosis babi",
+      "status": "HARAM",
+      "reason": "Sosis berbahan dasar babi atau lemak babi (lard) termasuk haram.",
+      "aliases": ["pork sausage", "sosis babi"]
+    },
+    "sosis_sapi": {
+      "display_name": "Sosis sapi",
+      "status": "HALAL",
+      "reason": "Sosis sapi halal apabila bahan, casing, dan proses produksinya tidak mengandung turunan babi.",
+      "aliases": ["beef sausage", "sosis sapi"]
+    },
+    "alkohol_botol": {
+      "display_name": "Botol minuman beralkohol",
+      "status": "HARAM",
+      "reason": "Khamr dan minuman beralkohol memabukkan sehingga haram dikonsumsi.",
+      "aliases": ["alcohol", "alkohol", "wine", "beer", "khamr"]
+    },
+    "makanan_kemasan": {
+      "display_name": "Makanan kemasan",
+      "status": "SYUBHAT",
+      "reason": "Produk kemasan perlu diverifikasi lewat barcode bersertifikat halal atau daftar bahan yang jelas.",
+      "aliases": ["packaged food", "kemasan", "snack"]
+    }
+  },
+  "barcodes": {
+    "8990000000001": {
+      "status": "HALAL",
+      "product": "Contoh produk kemasan bersertifikat",
+      "certificate": "SAMPLE-HALAL-0001",
+      "source": "local_demo_registry",
+      "note": "Data contoh, bukan sertifikat nyata."
+    },
+    "8990000000002": {
+      "status": "HARAM",
+      "product": "Contoh produk mengandung turunan babi",
+      "certificate": null,
+      "source": "local_demo_registry",
+      "note": "Data contoh untuk pengujian alur verifikasi."
+    },
+    "8990000000003": {
+      "status": "SYUBHAT",
+      "product": "Contoh produk tanpa sertifikat terverifikasi",
+      "certificate": null,
+      "source": "local_demo_registry",
+      "note": "Data contoh untuk pengujian status perlu verifikasi."
+    }
+  },
+  "ingredient_rules": {
+    "haram": [
+      "babi", "pork", "lard", "lemak babi", "gelatin babi", "pork gelatin",
+      "khamr", "alkohol", "alcohol", "rhum", "rum", "wine", "mirin", "sake",
+      "brandy", "brendi", "whisky", "wiski", "vodka", "soju", "beer", "bir",
+      "bacon", "ham", "prosciutto", "pepperoni babi", "char siu babi"
+    ],
+    "syubhat": [
+      "gelatin", "emulsifier", "pengemulsi", "mono- and diglycerides",
+      "monogliserida", "digliserida", "shortening", "rennet", "rennet hewani",
+      "enzim", "enzyme", "perisa", "flavor", "flavour", "pewarna", "pengawet",
+      "lesitin", "lecithin", "protein hewani", "lemak hewani", "kaldu",
+      "saus", "dressing", "mayones", "mayonnaise"
+    ]
+  }
+}
