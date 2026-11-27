@@ -36,6 +36,24 @@ docker compose up --build
 
 Buka <http://localhost:8080>.
 
+### Jalankan langsung di GitHub Codespaces
+
+Repository ini sudah menyediakan konfigurasi `.devcontainer`. Di halaman GitHub pilih **Code → Codespaces → Create codespace on main**, tunggu proses selesai, lalu jalankan:
+
+```bash
+bash scripts/codespaces-up.sh
+```
+
+Codespaces akan mengatur `FOODAI_APP_URL` ke URL port forwarding. Di VS Code buka tab **PORTS**, cari port `8080`, ubah **Port Visibility** menjadi **Public**, lalu pilih **Open in Browser**. URL aplikasi akan berbentuk `https://<codespace>-8080.app.github.dev`.
+
+Untuk menghentikan aplikasi tanpa menghapus volume SQLite:
+
+```bash
+bash scripts/codespaces-stop.sh
+```
+
+FastAPI tetap berjalan internal melalui jaringan Compose di `http://ai:8011`. Buka hanya port `8080` untuk menggunakan aplikasi.
+
 Compose menjalankan:
 
 - `app` pada port `8080`;

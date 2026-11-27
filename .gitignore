@@ -26,5 +26,6 @@ fastapi_service/.venv/
 fastapi_service/weights/*.pt
 fastapi_service/weights/*.onnx
 fastapi_service/.env
+
 .DS_Store
 Thumbs.db
