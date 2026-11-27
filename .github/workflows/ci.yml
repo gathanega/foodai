@@ -66,6 +66,12 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate Compose file
         run: docker compose config --quiet
+      - name: Validate Codespaces files
+        run: |
+          python3 -c "import json; json.load(open('.devcontainer/devcontainer.json'))"
+          bash -n .devcontainer/post-create.sh
+          bash -n scripts/codespaces-up.sh
+          bash -n scripts/codespaces-stop.sh
       - name: Build app image
         run: docker build --tag foodai-app:test .
       - name: Build AI image
