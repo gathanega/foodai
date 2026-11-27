@@ -13,6 +13,13 @@ class ScanSeeder extends Seeder
 {
     public function run(): void
     {
+        // Idempoten: jangan gandakan data contoh setiap kontainer dijalankan ulang.
+        if (Scan::query()->exists()) {
+            $this->command?->info('Data contoh dilewati: tabel scans sudah berisi data.');
+
+            return;
+        }
+
         $ambang = (float) config('foodai.ambang');
         $lebarGambar = 1280;
         $tinggiGambar = 720;
