@@ -64,13 +64,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate Compose file
+        run: docker compose config --quiet
       - name: Build app image
         run: docker build --tag foodai-app:test .
       - name: Build AI image
         run: docker build --tag foodai-ai:test fastapi_service
       - name: Smoke test app container
         run: |
-          docker run -d --name foodai-app -p 8080:80 foodai-app:test
+          docker run -d --name foodai-app -p 8080:80 \
+            -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
+            -e APP_ENV=production \
+            -e APP_DEBUG=false \
+            -e DB_CONNECTION=sqlite \
+            -e DB_DATABASE=/var/lib/foodai/database.sqlite \
+            -e SESSION_DRIVER=database \
+            -e CACHE_STORE=database \
+            -e QUEUE_CONNECTION=database \
+            foodai-app:test
           for i in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:8080/up >/dev/null; then
               break
@@ -82,7 +93,7 @@ jobs:
           docker logs foodai-app
       - name: Smoke test AI container
         run: |
-          docker run -d --name foodai-ai -p 8011:8011 foodai-ai:test
+          docker run -d --name foodai-ai -p 8011:8011 -e ALLOW_DEMO=true foodai-ai:test
           for i in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:8011/health >/dev/null; then
               break
@@ -91,3 +102,6 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:8011/health
           docker logs foodai-ai
+      - name: Clean up containers
+        if: always()
+        run: docker rm -f foodai-app foodai-ai 2>/dev/null || true
