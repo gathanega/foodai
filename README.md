@@ -11,7 +11,7 @@
   <img alt="PHP" src="https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python%203.12%2B-009688?logo=fastapi&logoColor=white">
   <img alt="Docker" src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white">
-  <img alt="CI" src="https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg">
+  <img alt="CI" src="https://github.com/gathanega/foodai/actions/workflows/ci.yml/badge.svg">
 </p>
 
 ## Tentang aplikasi
@@ -28,19 +28,8 @@ Bila nomor BPOM dan sertifikat halal BPJPH sama-sama cocok, hasil diberi status 
 Prasyarat: Docker Desktop atau Docker Engine dengan Compose v2.
 
 ```bash
-git init
-git add .
-git commit -m "food.ai"
-git branch -M main
-git remote add origin https://github.com/<username>/<repository>.git
-git push -u origin main
-```
-
-Lalu jalankan:
-
-```bash
-git clone https://github.com/<username>/<repository>.git
-cd <repository>
+git clone https://github.com/gathanega/foodai.git
+cd foodai
 cp .env.example .env                 # PowerShell: Copy-Item .env.example .env
 docker compose up --build
 ```
@@ -122,15 +111,14 @@ Repository ini sudah memiliki workflow:
 
 Langkah publikasi:
 
-1. Buat repository GitHub baru dan push source code.
-2. Pastikan Actions aktif dan workflow `CI` lulus.
-3. Setelah push ke `main`, image tersedia di `ghcr.io/<owner>/<repo>/app:latest` dan `ghcr.io/<owner>/<repo>/ai:latest`.
-4. Di server deployment, login ke GHCR lalu jalankan Compose:
+1. Pastikan Actions aktif dan workflow `CI` lulus.
+2. Setelah push ke `main`, image tersedia di `ghcr.io/gathanega/foodai/app:latest` dan `ghcr.io/gathanega/foodai/ai:latest`.
+3. Di server deployment, login ke GHCR lalu jalankan Compose:
 
 ```bash
-echo "$CR_PAT" | docker login ghcr.io -u <username> --password-stdin
-export FOODAI_APP_IMAGE=ghcr.io/<owner>/<repo>/app:latest
-export FOODAI_AI_IMAGE=ghcr.io/<owner>/<repo>/ai:latest
+echo "$CR_PAT" | docker login ghcr.io -u gathanega --password-stdin
+export FOODAI_APP_IMAGE=ghcr.io/gathanega/foodai/app:latest
+export FOODAI_AI_IMAGE=ghcr.io/gathanega/foodai/ai:latest
 export FOODAI_APP_URL=https://domain-anda.example
 docker compose pull
 docker compose up -d

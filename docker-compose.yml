@@ -49,7 +49,6 @@ services:
       OFFICIAL_PORTALS: "true"
       LOG_LEVEL: INFO
     volumes:
-      - ./fastapi_service/data:/app/data:ro
       - ./fastapi_service/weights:/app/weights:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8011/health', timeout=3)"]
