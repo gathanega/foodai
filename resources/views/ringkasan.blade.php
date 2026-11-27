@@ -6,8 +6,8 @@
     <div class="home-head">
         <div class="home-head-txt">
             <span class="home-hi">Assalamu'alaikum <span aria-hidden="true">👋</span></span>
-            <h1 class="home-title">Cek halal, <em>sebelum beli</em>.</h1>
-            <p class="home-sub">Pindai QR BPOM pada kemasan — nomor sertifikat halalnya muncul otomatis.</p>
+            <h1 class="home-title">Cek halal sebelum beli.</h1>
+            <p class="home-sub">Scan kode kemasan. food.ai mencocokkan BPOM dan sertifikat BPJPH.</p>
         </div>
         <a class="home-act" href="{{ route('riwayat') }}" aria-label="Buka riwayat">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -17,14 +17,14 @@
 
     <a class="scan-hero" href="{{ route('scan-teks', ['mode' => 'qr', 'cam' => 1]) }}">
         <div class="sh-copy">
-            <span class="sh-kicker"><i></i> Scan &amp; Cek halal</span>
-            <b>Pindai QR kemasan</b>
-            <p>Izin edar dicek di cekbpom, sertifikat halal dicari di portal BPJPH.</p>
+            <span class="sh-kicker"><i></i> Food.ai</span>
+            <b>Scan dan cek halal</b>
+            <p>BPOM dan sertifikat BPJPH dicocokkan dalam satu hasil.</p>
             <span class="sh-cta">
                 Mulai scan
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
             </span>
-            <small>Tanpa daftar · hasil langsung</small>
+            <small>Tanpa daftar · hasil ringkas</small>
         </div>
         <div class="sh-art" aria-hidden="true">
             <span class="sh-frame"></span>
@@ -66,28 +66,12 @@
                 </span>
                 <span>Riwayat</span>
             </a>
-            <a class="svc" href="{{ route('sistem') }}">
+            <a class="svc" href="{{ route('scan-teks', ['mode' => 'yolo']) }}">
                 <span class="svc-ic ic-rose" aria-hidden="true">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="8.5" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3h11V9M12 12v3"/></svg>
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg>
                 </span>
-                <span>Arsitektur</span>
+                <span>Foto barang</span>
             </a>
-            <a class="svc" href="{{ route('proyek') }}">
-                <span class="svc-ic ic-slate" aria-hidden="true">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-                </span>
-                <span>Jadwal</span>
-            </a>
-        </div>
-    </div>
-
-    <div class="promo">
-        <span class="promo-ic" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg>
-        </span>
-        <div>
-            <b>QR dengan data tambahan tetap terbaca</b>
-            <p>Kode seperti <code>(90)MD219331003145(91)221211</code> kini dikenali: nomor BPOM diambil, data lain diabaikan.</p>
         </div>
     </div>
 

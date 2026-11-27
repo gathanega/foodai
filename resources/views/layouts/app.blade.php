@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="{{ asset('css/foodai.css') }}">
     <link rel="stylesheet" href="{{ asset('css/foodai-app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/foodai-motion.css') }}">
+    <script src="{{ asset('js/foodai-motion.js') }}" defer></script>
 </head>
 <body>
 @include('partials.splash')
@@ -72,33 +74,47 @@
 (function () {
     var el = document.getElementById('splash');
     if (!el) { return; }
-    var seen = false;
-    try { seen = sessionStorage.getItem('foodai.splash') === '1'; } catch (e) {}
+    document.documentElement.classList.add('splash-lock');
+    var fill = document.getElementById('splash-fill');
+    var step = document.getElementById('splash-step');
+    var pct = document.getElementById('splash-pct');
+    var finished = false;
+    var progress = 0;
+    var labels = [
+        [26, 'Menyiapkan pemindai'],
+        [58, 'Memuat sumber data'],
+        [82, 'Menyiapkan food.ai'],
+        [100, 'Siap digunakan']
+    ];
 
-    if (seen) {
-        el.remove();
-        return;
+    function paint(value, text) {
+        progress = Math.max(progress, value);
+        if (fill) { fill.style.width = progress + '%'; }
+        if (pct) { pct.textContent = progress + '%'; }
+        if (step && text) { step.textContent = text; }
     }
 
-    document.documentElement.classList.add('splash-lock');
-    var t0 = Date.now();
-    var finished = false;
+    function advance(index) {
+        if (!labels[index] || finished) { return; }
+        paint(labels[index][0], labels[index][1]);
+        if (index < labels.length - 1) { setTimeout(function () { advance(index + 1); }, 260); }
+    }
 
     function done() {
         if (finished) { return; }
         finished = true;
-        var wait = Math.max(0, 950 - (Date.now() - t0));
+        paint(100, 'Siap digunakan');
         setTimeout(function () {
             el.classList.add('is-done');
             document.documentElement.classList.remove('splash-lock');
-            try { sessionStorage.setItem('foodai.splash', '1'); } catch (e) {}
             setTimeout(function () { el.remove(); }, 460);
-        }, wait);
+        }, 220);
     }
 
+    advance(0);
     if (document.readyState === 'complete') { done(); }
-    else { window.addEventListener('load', done); }
-    setTimeout(done, 4500);
+    else { window.addEventListener('load', done, { once: true }); }
+    setTimeout(done, 3500);
 })();
 </script>
 @stack('scripts')

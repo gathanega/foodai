@@ -169,7 +169,7 @@
       el.value = value;
       el.dispatchEvent(new Event("input", { bubbles: true }));
       el.focus();
-      setHint("Contoh terisi. Tekan “Cari di database Kemenag” untuk memeriksa.");
+      setHint("Contoh terisi. Tekan “Cek status halal”.");
     });
   });
 
@@ -226,56 +226,78 @@
     "nomor_izin_edar", "registration_no", "registration_number"
   ];
 
-  function parsePayload(raw) {
+  /* Satu QR bisa memuat BPOM dan nomor sertifikat sekaligus. Ambil keduanya
+     agar food.ai bisa langsung mencocokkan tanpa input ulang. */
+  function parseAll(raw) {
     var text = String(raw == null ? "" : raw).trim();
     if (!text) { return null; }
+    var found = {};
+    var add = function (key, value) {
+      if (!value) { return; }
+      var code = classify(value);
+      if (!code) { return; }
+      /* Jangan ubah hasil klasifikasi GS1 menjadi barcode hanya karena
+         QR memakai kunci generik seperti `code` atau `barcode`. */
+      if (key && !(key === "barcode" && code.field === "bpom_number")) {
+        code.field = key;
+      }
+      if (!found[code.field]) { found[code.field] = code.value; }
+    };
 
-    var bpomFirst = normalizeBpom(text);
-    if (bpomFirst) { return { field: "bpom_number", value: bpomFirst }; }
+    var gs1Bpom = normalizeBpom(text);
+    if (gs1Bpom) {
+      found.bpom_number = gs1Bpom;
+      /* AI 91 adalah data tambahan GS1, bukan nomor sertifikat BPJPH.
+         Sertifikat hanya diambil bila QR menuliskannya sebagai field jelas. */
+      return found;
+    }
 
-    /* QR berisi JSON: {"barcode": "..."} */
     if (text.charAt(0) === "{" || text.charAt(0) === "[") {
       try {
         var parsed = JSON.parse(text);
         var objects = Array.isArray(parsed) ? parsed : [parsed];
-        for (var i = 0; i < objects.length; i++) {
-          if (!objects[i] || typeof objects[i] !== "object") { continue; }
-          for (var k = 0; k < CODE_KEYS.length; k++) {
-            var jsonValue = objects[i][CODE_KEYS[k]];
-            if (jsonValue) {
-              var jsonCode = classify(jsonValue);
-              if (jsonCode) { return jsonCode; }
-            }
-          }
-        }
+        objects.forEach(function (obj) {
+          if (!obj || typeof obj !== "object") { return; }
+          CODE_KEYS.forEach(function (key) {
+            if (obj[key]) { add(codeField(key), obj[key]); }
+          });
+        });
+        if (Object.keys(found).length) { return found; }
       } catch (error) { /* bukan JSON, lanjut sebagai teks biasa. */ }
     }
 
-    /* QR berisi URL: ambil parameter barcode/sertifikat, atau segmen terakhir. */
     if (/^https?:\/\//i.test(text)) {
       try {
         var url = new URL(text);
-        for (var j = 0; j < CODE_KEYS.length; j++) {
-          var param = url.searchParams.get(CODE_KEYS[j]);
-          if (param) {
-            var paramCode = classify(param);
-            if (paramCode) {
-              paramCode.field = codeField(CODE_KEYS[j]);
-              return paramCode;
-            }
-          }
-        }
+        CODE_KEYS.forEach(function (key) {
+          var param = url.searchParams.get(key);
+          if (param) { add(codeField(key), param); }
+        });
+        if (Object.keys(found).length) { return found; }
         var segments = url.pathname.split("/").filter(Boolean);
         var last = segments.length ? decodeURIComponent(segments[segments.length - 1]) : "";
         last = last.replace(/\.(html?|php|aspx?)$/i, "");
-        if (last && looksLikeCode(last)) {
-          return classify(last);
-        }
+        if (last && looksLikeCode(last)) { add(null, last); }
       } catch (error) { /* URL tidak valid; lanjut sebagai kode biasa. */ }
-      return null;
+      return Object.keys(found).length ? found : null;
     }
 
-    return classify(text);
+    add(null, text);
+    return Object.keys(found).length ? found : null;
+  }
+
+  /* Isi semua data yang ditemukan, bukan hanya kode pertama. */
+  function fillAll(all) {
+    if (!all) { return false; }
+    var fields = Object.keys(all).filter(function (key) { return !!fieldEl(key); });
+    if (!fields.length) { return false; }
+    clearFields(null);
+    fields.forEach(function (key) {
+      var el = fieldEl(key);
+      el.value = all[key];
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    return true;
   }
 
   function clearFields(exceptId) {
@@ -289,29 +311,86 @@
     });
   }
 
-  function fillCode(code) {
-    var el = fieldEl(code.field);
-    if (!el) { return false; }
-    clearFields(code.field);
-    el.value = code.value;
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-    return true;
+  /* ---------- Hasil ---------- */
+  function clearFieldErrors() {
+    FIELDS.forEach(function (id) {
+      var input = fieldEl(id);
+      var label = input ? input.closest(".field") : null;
+      if (input) {
+        input.removeAttribute("aria-invalid");
+        input.removeAttribute("aria-describedby");
+      }
+      if (label) {
+        label.classList.remove("has-error");
+        var error = label.querySelector(".field-error");
+        if (error) { error.remove(); }
+      }
+    });
   }
 
-  /* ---------- Hasil ---------- */
-  function showError(message) {
+  function showFieldError(id, message) {
+    var input = fieldEl(id);
+    var label = input ? input.closest(".field") : null;
+    if (!input || !label) { return; }
+    if (input.closest("[hidden]")) { setMode("text"); }
+    input.setAttribute("aria-invalid", "true");
+    label.classList.remove("has-error");
+    void label.offsetWidth;
+    label.classList.add("has-error");
+    var error = label.querySelector(".field-error");
+    if (!error) {
+      error = document.createElement("small");
+      error.className = "field-error";
+      error.id = "err-" + id;
+      label.appendChild(error);
+    }
+    error.textContent = message;
+    input.setAttribute("aria-describedby", error.id);
+  }
+
+  FIELDS.forEach(function (id) {
+    var input = fieldEl(id);
+    if (!input) { return; }
+    input.addEventListener("input", function () {
+      if (!input.getAttribute("aria-invalid")) { return; }
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+      var label = input.closest(".field");
+      if (label) {
+        label.classList.remove("has-error");
+        var error = label.querySelector(".field-error");
+        if (error) { error.remove(); }
+      }
+    });
+  });
+
+  function announceResult() {
+    if (!res) { return; }
+    res.removeAttribute("aria-busy");
+    res.classList.remove("result-enter");
+    void res.offsetWidth;
+    res.classList.add("result-enter");
+  }
+
+  function showError(message, field) {
     if (!res) { return; }
     res.innerHTML =
-      '<div class="result-top"><h2>Pencarian belum berhasil</h2><span class="pill bad">Gagal</span></div>' +
+      '<div class="result-top"><h2>Status food.ai</h2><span class="pill bad">Tidak cocok</span></div>' +
       '<div class="alert" role="alert">' + esc(message) + '</div>' +
-      '<p class="fine">Masukan Anda tidak dicatat pada riwayat verifikasi teks.</p>';
+      '<p class="fine">Periksa kode atau coba scan ulang.</p>';
+    announceResult();
+    if (field) {
+      showFieldError(field, message);
+      var input = fieldEl(field);
+      if (input) { input.focus(); }
+    }
   }
 
   function loading() {
     if (!res) { return; }
     res.setAttribute("aria-busy", "true");
     res.innerHTML =
-      '<div class="result-top"><h2>Hasil pencarian</h2><span class="pill warn">Memeriksa</span></div>' +
+      '<div class="result-top"><h2>Status food.ai</h2><span class="pill warn">Memeriksa</span></div>' +
       '<div class="skeleton" aria-hidden="true">' +
         '<div class="sk-line w40"></div>' +
         '<div class="sk-pill"></div>' +
@@ -320,12 +399,15 @@
         '<div class="sk-line w75"></div>' +
         '<div class="sk-line w60"></div>' +
       '</div>' +
-      '<p class="sub" role="status" style="margin-top:14px">Mencocokkan izin edar BPOM dan sertifikat BPJPH…</p>';
+      '<p class="sub" role="status" style="margin-top:14px">Mencocokkan data BPOM dan BPJPH…</p>';
   }
 
   function resetResult() {
+    clearFieldErrors();
     if (!res) { return; }
     res.innerHTML = initialResult;
+    res.removeAttribute("aria-busy");
+    res.classList.remove("result-enter");
   }
 
   function bpomHtml(b) {
@@ -360,18 +442,6 @@
     var cls = r.status_cls || verdict.cls;
     var kemenag = r.kemenag || {};
     var record = kemenag.record;
-    var sourceLabel = r.source_label || r.sumber || r.source || "–";
-    var verified = r.verified
-      ? "Ya, catatan resmi berlaku"
-      : (r.official ? "Catatan resmi, belum dapat dipakai" : "Belum terverifikasi resmi");
-
-    var keywords = r.matched_keywords || [];
-    var keywordHtml = keywords.length
-      ? '<div class="chips" style="margin-top:12px">' + keywords.map(function (keyword) {
-          return '<span class="chip" aria-pressed="false">' + esc(keyword) + '</span>';
-        }).join("") + '</div>'
-      : "";
-
     var recordHtml;
     if (record) {
       var certificateStatus = record.revoked
@@ -400,14 +470,6 @@
         }).join("") + '</ul>'
       : "";
 
-    var disclaimer = r.disclaimer
-      ? '<p class="fine">' + esc(r.disclaimer) + '</p>'
-      : '<p class="fine">Verifikasi ini informatif dan bukan pengganti sertifikat halal BPJPH.</p>';
-
-    var sourceChips = (r.sources || []).map(function (source) {
-      return '<span class="on">' + esc(source.label || source.id || source) + '</span>';
-    }).join("");
-
     var certHit = record && record.certificate_number
       ? '<div class="cert-hit">' +
           '<div class="ch-l"><small>ID halal BPJPH ditemukan</small><b>' + esc(record.certificate_number) + '</b></div>' +
@@ -418,27 +480,31 @@
         '</div>'
       : "";
 
+    var bpomHalalMatch = r.halal_match === true ||
+      (r.status === "HALAL" && !!r.bpom && !!record &&
+        !!record.certificate_number && !record.revoked && !record.expired);
+    var detectedStatus = bpomHalalMatch ? "Halal" : (r.status_label || verdict.label);
+    var detectedReason = bpomHalalMatch
+      ? "BPOM dan sertifikat halal BPJPH cocok. Barang ini masuk kategori Halal."
+      : (r.reason || "");
+
     res.innerHTML =
-      '<div class="result-top"><h2>Hasil pencarian</h2><span class="pill ' + cls + '">' + esc(r.kode || "Terverifikasi") + '</span></div>' +
-      '<div class="verdict ' + cls + '">' + esc(r.status_label || verdict.label) + '</div>' +
-      '<p class="sub" style="margin-top:6px;font-size:13px">' + esc(r.reason || "") + '</p>' +
+      '<div class="result-top"><h2>Status food.ai</h2><span class="pill ' + (r.demo ? "warn" : cls) + '">' + esc(r.demo ? "Contoh" : (r.official ? "Resmi" : "Hasil")) + '</span></div>' +
+      '<div class="verdict ' + cls + '">' + esc(detectedStatus) + '</div>' +
+      '<p class="sub" style="margin-top:6px;font-size:13px">' + esc(detectedReason) + '</p>' +
       certHit +
-      '<div class="meta">' +
-        metaItem("Kata kunci", summary(r.query)) +
-        metaItem("Sumber", sourceLabel) +
-        metaItem("Verifikasi resmi", verified) +
-        metaItem("Kode catatan", r.kode || "–") +
+      '<div class="proof-strip"><span class="' + (r.bpom ? 'on' : '') + '">BPOM ' + (r.bpom ? 'cocok' : 'belum ditemukan') + '</span>' +
+        '<span class="' + (record && record.certificate_number ? 'on' : '') + '">BPJPH ' + (record && record.certificate_number ? 'cocok' : 'belum ditemukan') + '</span>' +
       '</div>' +
-      (sourceChips ? '<div class="source-strip">' + sourceChips + '</div>' : "") +
-      keywordHtml +
       recordHtml +
       bpomHtml(r.bpom) +
-      localHtml(r.local_registry, r.query) +
       warnings +
-      disclaimer;
+      (r.demo ? '<p class="fine">Data contoh — bukan bukti sertifikasi resmi.</p>' : '');
+
+    announceResult();
 
     var certInput = $("#certificate_number");
-    if (record && record.official && record.certificate_number && certInput && !certInput.value) {
+    if (record && record.certificate_number && certInput && !certInput.value) {
       certInput.value = record.certificate_number;
     }
     var idStatus = $("#qr-id-status");
@@ -449,7 +515,8 @@
     }
 
     if (options.scroll) {
-      res.scrollIntoView({ behavior: "smooth", block: "start" });
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      res.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     }
   }
 
@@ -541,16 +608,17 @@
       btn.classList.toggle("loading", on);
     }
     if (qrGo) { qrGo.disabled = on; }
-    if (btnText) { btnText.textContent = on ? "Memeriksa portal…" : (idleText || "Cek ke portal BPJPH & BPOM"); }
+    if (btnText) { btnText.textContent = on ? "Memeriksa…" : (idleText || "Cek status halal"); }
     document.body.classList.toggle("is-busy", !!on);
-    if (res) { res.removeAttribute("aria-busy"); }
+    if (res && !on) { res.removeAttribute("aria-busy"); }
   }
 
   function runSearch(options) {
     options = options || {};
+    clearFieldErrors();
     var data = payload();
     if (!Object.keys(data).length) {
-      showError("Isi minimal satu: nama produk, barcode, nomor sertifikat, nomor BPOM, pelaku usaha, atau daftar bahan.");
+      showError("Isi minimal satu data untuk memulai pengecekan.", "product_name");
       return;
     }
 
@@ -590,8 +658,8 @@
         showResult(out.json, { scroll: options.scroll !== false });
         attachMedia(shot, productRequest);
         addHistory(out.json);
-        setHint("Hasil dicatat pada riwayat verifikasi teks.");
-        setQrStatus("Pencarian selesai. Lihat panel Hasil pencarian.");
+        setHint("Hasil dicatat di riwayat.");
+        setQrStatus("Selesai. Lihat panel status.");
       })
       .catch(function () {
         showError("Koneksi terputus. Periksa jaringan lalu coba lagi.");
@@ -615,19 +683,26 @@
       return;
     }
 
-    var code = parsePayload(raw);
-    if (!code) {
-      setQrStatus("QR tidak memuat barcode, nomor BPOM, atau nomor sertifikat yang bisa dicari.");
-      showError("Kode pada QR tidak dikenali. Coba pindai ulang atau ketik barcode/nomor BPOM/sertifikat secara manual.");
+    var all = parseAll(raw);
+    if (!all) {
+      setQrStatus("Kode tidak memuat data yang dikenali.");
+      showError("Kode tidak dikenali. Coba scan ulang atau ketik barcode, nomor BPOM, atau sertifikat.");
       return;
     }
 
-    fillCode(code);
-    setQrStatus("Mencari kode " + code.value + " di database Kemenag…");
+    fillAll(all);
+    setQrStatus("Mencocokkan data…");
     runSearch({ scroll: true });
   }
 
   if (qrGo) { qrGo.addEventListener("click", searchManualCode); }
+  var qrClear = $("#qr-clear");
+  function syncClear() { if (qrClear && qrCode) { qrClear.hidden = !qrCode.value; } }
+  if (qrClear && qrCode) {
+    qrCode.addEventListener("input", syncClear);
+    qrClear.addEventListener("click", function () { qrCode.value = ""; syncClear(); qrCode.focus(); });
+    syncClear();
+  }
   if (qrCode) {
     qrCode.addEventListener("keydown", function (event) {
       if (event.key === "Enter") {
@@ -699,8 +774,10 @@
     }
 
     function accept(raw) {
-      var code = parsePayload(raw);
-      if (!code || code.value.length < 4) { return false; }
+      var all = parseAll(raw);
+      if (!all) { return false; }
+      var firstValue = all[Object.keys(all)[0]] || "";
+      if (firstValue.length < 4) { return false; }
 
       stopLoop();
       try {
@@ -708,9 +785,9 @@
         lastShot = frame ? frame.toDataURL("image/jpeg", 0.82) : null;
       } catch (error) { lastShot = null; }
       cam.close();
-      fillCode(code);
-      setQrStatus("Kode " + code.value + " terbaca. Mencari di database Kemenag…");
-      setHint("Kode " + code.value + " terisi dari kamera. Mencari di database Kemenag…");
+      fillAll(all);
+      setQrStatus("Kode terbaca. Mencocokkan data…");
+      setHint("Kode terbaca dari kamera. Mencocokkan data…");
       runSearch({ scroll: true });
       return true;
     }
@@ -751,7 +828,7 @@
     cam.open({
       mode: "scan",
       title: source === "qr" ? "Pindai QR / barcode kemasan" : "Pindai barcode kemasan",
-      hint: "Arahkan kamera ke QR atau barcode pada kemasan. Kode yang terbaca langsung dicari di database Kemenag.",
+      hint: "Arahkan kamera ke QR atau barcode pada kemasan. Kode yang terbaca langsung dicek.",
       onReady: function () {
         active = true;
         if (detector) {
@@ -911,11 +988,11 @@
   if (reset) {
     reset.addEventListener("click", function () {
       form.reset();
-      if (qrCode) { qrCode.value = ""; }
+      if (qrCode) { qrCode.value = ""; syncClear(); }
       setMode(currentMode === "text" ? "text" : "qr");
       lastShot = null;
       resetResult();
-      setHint("Hasil dicatat pada riwayat verifikasi teks.");
+      setHint("Hasil dicatat di riwayat.");
       setQrStatus("Kamera berhenti otomatis setelah kode terbaca.");
       var first = fieldEl("product_name");
       if (first && window.matchMedia && window.matchMedia("(hover: hover)").matches) {

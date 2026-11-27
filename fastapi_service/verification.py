@@ -83,6 +83,17 @@ class TextVerifier:
         record, score = best_match(candidates, product=product, brand=brand, company=owner)
         # Tanpa pelaku usaha yang cocok, nama saja harus sangat mirip.
         threshold = 0.6 if owner else 0.85
+        if not (record and score >= threshold) and owner and brand and product:
+            # Nama di BPJPH sering memakai sub-merek ("Richoco Roll's") alih-alih
+            # merek lengkap BPOM ("Nabati Big Rolls Richoco"): coba tiap kata merek.
+            head = " ".join(product.split()[:2])
+            words = [w for w in brand.split() if len(w) >= 4]
+            for word in words[::-1][:3]:
+                candidates.extend(portals.bpjph_product(f"{word} {head}"))
+            candidates = list({
+                (r.get("certificate_number"), r.get("product_name")): r for r in candidates
+            }.values())
+            record, score = best_match(candidates, product=product, brand=brand, company=owner)
         if record and score >= threshold:
             return record, bpom, candidates, f"kecocokan nama produk {score:.0%}"
         return None, bpom, candidates, None
@@ -285,6 +296,17 @@ class TextVerifier:
             verified = False
 
         sources = list(dict.fromkeys(sources)) or [source]
+        # Satu keputusan UI yang jelas: BPOM terdaftar + nomor sertifikat
+        # BPJPH ditemukan + status tidak dibatalkan = cocok sebagai halal.
+        # `verified` tetap membedakan apakah sumbernya resmi atau snapshot contoh.
+        halal_match = bool(
+            status == "HALAL"
+            and bpom_record
+            and best
+            and best.get("certificate_number")
+            and not best.get("revoked")
+            and not best.get("expired")
+        )
 
         return {
             "query": {
@@ -300,6 +322,7 @@ class TextVerifier:
             "status_label": STATUS_LABELS[status],
             "verified": verified,
             "official": official,
+            "halal_match": halal_match,
             "source": source,
             "source_label": SOURCE_LABELS.get(source, source),
             "sources": [

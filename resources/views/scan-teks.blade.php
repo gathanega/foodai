@@ -6,8 +6,8 @@
     <div class="head">
         <div>
             <span class="eyebrow">Scan &amp; cek halal</span>
-            <h1>Pindai QR, dapatkan nomor sertifikat halalnya</h1>
-            <p>Pindai QR BPOM pada kemasan atau ketik nomor sertifikat halal. Sistem mengecek izin edar di <b>cekbpom</b>, mencari sertifikatnya di <b>portal BPJPH</b>, lalu mengisi nomor ID halal secara otomatis.</p>
+            <h1>Scan untuk cek halal</h1>
+            <p>Pindai QR atau barcode kemasan. Jika BPOM dan sertifikat BPJPH cocok, status <b>Halal</b> tampil otomatis.</p>
         </div>
         @php
             $mode = $kemenag['mode'] ?? 'none';
@@ -27,13 +27,6 @@
             <span class="tag">Layanan AI belum aktif</span>
         @endif
     </div>
-
-    <ol class="flow-steps" aria-label="Alur verifikasi">
-        <li><b>1</b><span>Pindai QR BPOM<small>mis. (90)MD240935000500047</small></span></li>
-        <li><b>2</b><span>Cek izin edar<small>cekbpom.pom.go.id</small></span></li>
-        <li><b>3</b><span>Cari sertifikat halal<small>bpjph.halal.go.id</small></span></li>
-        <li><b>4</b><span>ID halal terisi<small>mis. ID00310000208851120</small></span></li>
-    </ol>
 
     @if ($kemenag === null)
         <div class="alert soft" role="status">
@@ -62,11 +55,11 @@
     <div class="scan-modes three" role="tablist" aria-label="Metode pencarian">
         <button class="scan-mode" type="button" role="tab" id="tab-qr" aria-selected="true" aria-controls="teks-panel-qr" data-teks-mode="qr">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 20h1M20 14h1M14 20h1"/></svg>
-            <span>QR / Barcode</span>
+            <span>Scan kode</span>
         </button>
         <button class="scan-mode" type="button" role="tab" id="tab-yolo" aria-selected="false" aria-controls="teks-panel-yolo" data-teks-mode="yolo">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg>
-            <span>Kenali barang</span>
+            <span>Foto barang</span>
         </button>
         <button class="scan-mode" type="button" role="tab" id="tab-text" aria-selected="false" aria-controls="teks-panel-text" data-teks-mode="text">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
@@ -77,84 +70,82 @@
     <div class="grid-an">
         <form class="card" id="teks-form" novalidate>
             <div id="teks-panel-text" class="mode-panel" role="tabpanel" aria-labelledby="tab-text" hidden>
-                <h2>Masukan teks produk</h2>
-                <p class="sub">Isi minimal satu kolom. Nomor sertifikat dicek langsung ke portal BPJPH; nomor BPOM dicek ke cekbpom.</p>
+                <h2>Ketik kode atau nama produk</h2>
+                <p class="sub">Isi satu data yang Anda punya. food.ai akan mencocokkan BPOM dan sertifikat BPJPH.</p>
 
                 <div class="form-grid" style="margin-top:14px">
                     <label class="field">Nama produk
-                        <input id="product_name" type="text" maxlength="200" placeholder="mis. Sosis Sapi Contoh" autocomplete="off">
-                    </label>
-                    <div class="field">
-                        <label for="barcode">Barcode</label>
-                        <div class="field-inline">
-                            <input id="barcode" type="text" maxlength="64" placeholder="mis. 8990000000001" inputmode="numeric" autocomplete="off" aria-label="Barcode">
-                            <button class="btn cam" type="button" id="teks-cam" aria-label="Pindai barcode dengan kamera" title="Pindai barcode dengan kamera">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2L9 5h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5Z"/><circle cx="12" cy="13" r="3.4"/></svg>
-                                <span>Kamera</span>
-                            </button>
-                        </div>
-                    </div>
-                    <label class="field">Nomor sertifikat halal
-                        <input id="certificate_number" type="text" maxlength="120" placeholder="mis. ID00310000208851120" autocomplete="off">
+                        <input id="product_name" type="text" maxlength="200" placeholder="mis. OATSY Oat Bran" autocomplete="off">
                     </label>
                     <label class="field">Nomor BPOM / NIE
                         <input id="bpom_number" type="text" maxlength="40" placeholder="mis. MD240935000500047" autocomplete="off">
                     </label>
-                    <label class="field">Pelaku usaha
-                        <input id="company" type="text" maxlength="200" placeholder="mis. PT Contoh Pangan Nusantara" autocomplete="off">
+                    <label class="field">Nomor sertifikat halal
+                        <input id="certificate_number" type="text" maxlength="120" placeholder="mis. ID00310000208851120" autocomplete="off">
+                    </label>
+                    <label class="field">Barcode
+                        <input id="barcode" type="text" maxlength="64" placeholder="mis. 8990000000001" inputmode="numeric" autocomplete="off" aria-label="Barcode">
                     </label>
                 </div>
 
-                <label class="field" style="margin-top:10px">Daftar bahan pada kemasan
-                    <textarea id="ingredients" rows="4" maxlength="4000" placeholder="mis. gula, lemak babi, garam, perisa"></textarea>
-                </label>
+                <details class="advanced">
+                    <summary>Data tambahan (opsional)</summary>
+                    <div class="form-grid">
+                        <label class="field">Pelaku usaha
+                            <input id="company" type="text" maxlength="200" placeholder="mis. PT Contoh Pangan Nusantara" autocomplete="off">
+                        </label>
+                        <label class="field">Daftar bahan pada kemasan
+                            <textarea id="ingredients" rows="3" maxlength="4000" placeholder="mis. gula, lemak babi, garam, perisa"></textarea>
+                        </label>
+                    </div>
+                </details>
 
                 <div class="quick-fill">
-                    <small>Contoh cepat</small>
+                    <small>Isi cepat</small>
                     <div class="chips">
-                        <button class="chip" type="button" data-fill="product_name" data-value="OATSY Oat Bran">OATSY Oat Bran</button>
-                        <button class="chip" type="button" data-fill="bpom_number" data-value="MD240935000500047">Nomor BPOM nyata</button>
-                        <button class="chip" type="button" data-fill="certificate_number" data-value="ID00310000208851120">Sertifikat nyata</button>
-                        <button class="chip" type="button" data-fill="ingredients" data-value="gula, lemak babi, garam, perisa">Bahan haram</button>
+                        <button class="chip" type="button" data-fill="bpom_number" data-value="MD240935000500047">Contoh BPOM</button>
+                        <button class="chip" type="button" data-fill="certificate_number" data-value="ID00310000208851120">Contoh sertifikat</button>
                     </div>
                 </div>
             </div>
 
             <div id="teks-panel-qr" class="mode-panel" role="tabpanel" aria-labelledby="tab-qr">
-                <h2>Pindai QR atau barcode</h2>
-                <p class="sub">Arahkan kamera ke kode pada kemasan. Sistem membaca QR/barcode, mengenali barcode, nomor BPOM (GS1 AI 90), atau nomor sertifikat, lalu otomatis mencari ke database Kemenag.</p>
+                <h2>Scan QR atau barcode</h2>
+                <p class="sub">Arahkan kamera ke kode kemasan. Data BPOM dan sertifikat BPJPH akan dicocokkan otomatis.</p>
 
                 <div class="qr-panel">
                     <span class="qr-ic" aria-hidden="true">
                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 20h1M20 14h1M14 20h1"/></svg>
                     </span>
-                    <h3>Siap memindai</h3>
-                    <p>Kamera akan membaca QR, EAN-13, Code 128, dan format barcode lain yang didukung browser.</p>
+                    <h3>Siap scan</h3>
+                    <p>Gunakan kamera atau masukkan kode di bawah.</p>
                     <button class="btn" type="button" id="teks-qr-cam">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2L9 5h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5Z"/><circle cx="12" cy="13" r="3.4"/></svg>
                         Buka kamera
                     </button>
                     <span class="scan-note"><i></i><span id="qr-status">Kamera berhenti otomatis setelah kode terbaca.</span></span>
-                    <div class="qr-manual">
-                        <input id="qr-code" type="text" maxlength="64" placeholder="Atau ketik kode di sini" autocomplete="off" aria-label="Kode QR atau barcode">
-                        <button class="btn ghost" type="button" id="qr-go">Cari</button>
+                    <div class="qr-manual" role="search">
+                        <svg class="qs-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        <input id="qr-code" type="search" inputmode="text" enterkeyhint="search" maxlength="512" placeholder="Ketik nomor BPOM, ID halal, atau barcode" autocomplete="off" spellcheck="false" aria-label="Kode QR atau barcode">
+                        <button class="qs-clear" type="button" id="qr-clear" aria-label="Hapus teks" hidden>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                        </button>
+                        <button class="btn qs-go" type="button" id="qr-go">Cari</button>
                     </div>
-                    <span class="scan-note"><i></i><span id="qr-id-status">Dari QR BPOM, sistem mencari nomor sertifikat halal di portal BPJPH lalu mengisinya otomatis.</span></span>
+                    <span class="scan-note" hidden><i></i><span id="qr-id-status">Nomor sertifikat halal ditemukan.</span></span>
                 </div>
-
-                <p class="fine">QR berisi tautan, JSON, atau kode GS1 juga didukung: sistem mengambil barcode, nomor BPOM, atau nomor sertifikat bila tersedia, lalu mencari data yang cocok.</p>
             </div>
 
             <div id="teks-panel-yolo" class="mode-panel" role="tabpanel" aria-labelledby="tab-yolo" hidden>
                 <h2>Kenali barang dari foto</h2>
-                <p class="sub">Foto makanan atau kemasan. Model YOLO mengenali jenis barang, menandainya pada foto, dan memberi status halal per objek.</p>
+                <p class="sub">Foto barang atau kemasan. food.ai menandai objek dan memberi status halal per barang.</p>
 
                 <div class="qr-panel">
                     <span class="qr-ic" aria-hidden="true">
                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg>
                     </span>
-                    <h3>Identifikasi dengan YOLO</h3>
-                    <p>Pastikan barang terlihat jelas dan tidak terpotong bingkai.</p>
+                    <h3>Foto barang</h3>
+                    <p>Pastikan barang terlihat jelas dan tidak terpotong.</p>
                     <button class="btn" type="button" id="yolo-cam">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2L9 5h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5Z"/><circle cx="12" cy="13" r="3.4"/></svg>
                         Foto barang
@@ -166,103 +157,35 @@
                     <span class="scan-note"><i></i><span id="yolo-status">Foto tidak disimpan; hanya hasil deteksi yang dicatat pada riwayat.</span></span>
                 </div>
 
-                <p class="fine">Butuh ukuran cm dan kalibrasi? Buka <a href="{{ route('analisis') }}">Analisis foto lengkap</a>.</p>
+
             </div>
 
             <div class="actions">
                 <button class="btn" id="teks-go" type="submit">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                    <span id="teks-go-t">Cek ke portal BPJPH &amp; BPOM</span>
+                    <span id="teks-go-t">Cek status halal</span>
                 </button>
-                <button class="btn ghost" id="teks-reset" type="button">Bersihkan</button>
-                <span class="sub" id="teks-hint">Hasil dicatat pada riwayat verifikasi teks.</span>
+                <button class="btn ghost" id="teks-reset" type="button">Reset</button>
+                <span class="sub" id="teks-hint">BPOM + sertifikat BPJPH = Halal.</span>
             </div>
 
-            <p class="fine teks-foot">
-                Contoh nyata: QR <code>(90)MD240935000500047</code> → sertifikat halal <code>ID00310000208851120</code> (OATSY, PT Global Delarya Pratama).
-                Nomor BPOM hanya menandai izin edar; status halal selalu diambil dari sertifikat BPJPH.
-                Gunakan tombol <b>Kamera</b> untuk memindai barcode/QR kemasan. Verifikasi ini informatif; keputusan resmi tetap mengacu pada sertifikat halal BPJPH.
-            </p>
+
         </form>
 
         <div class="card" id="teks-res" aria-live="polite">
-            <div class="result-top"><h2>Hasil pencarian</h2><span class="pill warn">Menunggu masukan</span></div>
+            <div class="result-top"><h2>Status food.ai</h2><span class="pill warn">Menunggu scan</span></div>
             <div class="res-empty">
                 <span class="res-empty-ic" aria-hidden="true">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM20 20h1M20 14h1M14 20h1"/></svg>
                 </span>
-                <b class="empty-h">Belum ada data yang dicari</b>
-                <p class="sub">Hasil akan menampilkan status halal, nomor sertifikat BPJPH, izin edar BPOM, dan tautan ke portal resminya.</p>
+                <b class="empty-h">Belum ada hasil</b>
+                <p class="sub">Scan kode atau masukkan nomor BPOM dan sertifikat untuk melihat status barang.</p>
                 <div class="res-hints">
-                    <span>Scan QR</span>
-                    <span>Nomor BPOM</span>
-                    <span>ID sertifikat</span>
+                    <span>BPOM</span>
+                    <span>BPJPH</span>
+                    <span>Status halal</span>
                 </div>
             </div>
-            <div class="source-strip">
-                @if ($portal)
-                    <span class="on">Portal BPJPH</span>
-                    <span class="on">Portal BPOM</span>
-                    <span>Data resmi, dicari langsung</span>
-                @else
-                    <span class="{{ $mode === 'none' ? 'warn' : 'on' }}">{{ $mode === 'none' ? 'Database belum terhubung' : ($mode === 'api' ? 'API Kemenag' : 'Snapshot Kemenag') }}</span>
-                    <span>{{ $resmi ? 'Data resmi' : 'Contoh / bukan resmi' }}</span>
-                @endif
-            </div>
-            <div class="meta">
-                @if ($portal)
-                    <div><small>Sertifikat halal</small><b>bpjph.halal.go.id</b></div>
-                    <div><small>Izin edar</small><b>cekbpom.pom.go.id</b></div>
-                    <div><small>Status data</small><b>Resmi</b></div>
-                    <div><small>Cadangan</small><b>Snapshot ({{ (int) ($snapshot['records'] ?? 0) }} contoh)</b></div>
-                @else
-                    <div><small>Sumber data</small><b>{{ $mode === 'none' ? 'Belum dikonfigurasi' : ($mode === 'api' ? 'API Kemenag' : 'Snapshot Kemenag') }}</b></div>
-                    <div><small>Catatan snapshot</small><b>{{ (int) ($snapshot['records'] ?? 0) }}</b></div>
-                    <div><small>Status data</small><b>{{ $resmi ? 'Resmi' : 'Contoh / bukan resmi' }}</b></div>
-                    <div><small>Diperbarui</small><b>{{ $snapshot['updated_at'] ?? '–' }}</b></div>
-                @endif
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-head">
-            <div>
-                <h2>Riwayat pencarian</h2>
-                <p class="sub">Sepuluh verifikasi terakhir, termasuk hasil yang berasal dari snapshot contoh.</p>
-            </div>
-            <span class="sub">{{ $riwayat->count() }} catatan terbaru</span>
-        </div>
-        <div class="tbl tbl-stack">
-            <table class="mob-stack mob-teks">
-                <thead>
-                    <tr>
-                        <th>Kode</th>
-                        <th>Kata kunci</th>
-                        <th>Status</th>
-                        <th>Sumber</th>
-                        <th>Waktu</th>
-                    </tr>
-                </thead>
-                <tbody id="teks-riwayat">
-                    @forelse ($riwayat as $baris)
-                        <tr>
-                            <td data-label="Kode"><b>{{ $baris->kode }}</b></td>
-                            <td data-label="Kata kunci">{{ $baris->query_summary }}</td>
-                            <td data-label="Status"><span class="pill {{ $baris->status_cls }}">{{ $baris->status_label }}</span></td>
-                            <td data-label="Sumber">
-                                {{ $baris->sumber }}
-                                @if ($baris->demo)<span class="ex">bukan resmi</span>@endif
-                            </td>
-                            <td data-label="Waktu">{{ $baris->created_at?->format('d M Y H:i') }}</td>
-                        </tr>
-                    @empty
-                        <tr data-empty>
-                            <td colspan="5" class="sub">Belum ada verifikasi teks.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
         </div>
     </div>
 
