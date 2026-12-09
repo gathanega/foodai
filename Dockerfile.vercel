@@ -36,7 +36,8 @@ RUN chmod +x /usr/local/bin/foodai-entrypoint \
 ENV PORT=80 \
     APP_ENV=production \
     APP_DEBUG=false \
-    APP_URL=https://foodai-gathanegafyandhika.vercel.app \
+    APP_URL=https://foodaichecker.vercel.app \
+    FOODAI_PUBLIC_URL=https://foodaichecker.vercel.app \
     LOG_CHANNEL=stderr \
     CACHE_STORE=array \
     SESSION_DRIVER=cookie \
@@ -44,7 +45,7 @@ ENV PORT=80 \
     DB_CONNECTION=sqlite \
     DB_DATABASE=/tmp/foodai/foodai.sqlite \
     VIEW_COMPILED_PATH=/tmp/foodai/views \
-    FASTAPI_URL=https://foodai-gathanegafyandhika.vercel.app
+    FASTAPI_URL=https://foodaichecker.vercel.app
 
 USER www-data
 

@@ -26,6 +26,10 @@
     { "source": "/kemenag/status", "destination": { "service": "ai" } },
     { "source": "/classes", "destination": { "service": "ai" } },
     { "source": "/health", "destination": { "service": "ai" } },
+    { "source": "/docs", "destination": { "service": "ai" } },
+    { "source": "/docs/(.*)", "destination": { "service": "ai" } },
+    { "source": "/redoc", "destination": { "service": "ai" } },
+    { "source": "/openapi.json", "destination": { "service": "ai" } },
     { "source": "/(.*)", "destination": { "service": "app" } }
   ]
 }
