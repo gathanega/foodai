@@ -3,7 +3,7 @@
 return [
     // Alamat layanan AI (FastAPI + YOLOv8-seg). Vercel memakai service
     // binding bila tersedia dan URL publik satu domain sebagai fallback.
-    'fastapi_url' => env('FASTAPI_URL') ?: env('FOODAI_PUBLIC_URL'),
+    'fastapi_url' => env('FOODAI_PUBLIC_URL') ?: env('FASTAPI_URL'),
 
     // Keyakinan minimum agar hasil dianggap meyakinkan (di bawahnya: SYUBHAT).
     'ambang' => 0.5,
