@@ -1,0 +1,115 @@
+/* ==========================================================================
+   food.ai — lapisan interaksi
+   Umpan balik gerak yang tenang: aksi, loading, perubahan status, navigasi.
+   Aman untuk prefers-reduced-motion dan tidak menambah dependensi.
+   ========================================================================== */
+:root {
+  --motion-standard: cubic-bezier(.2, 0, 0, 1);
+  --motion-enter: cubic-bezier(0, .7, .2, 1);
+  --motion-exit: cubic-bezier(.4, 0, 1, 1);
+  --motion-quick: 140ms;
+  --motion-base: 220ms;
+}
+
+/* ---------- Kontrol: tekan, hover, fokus ---------- */
+.btn, .chip, .svc, .quick-card, .nav-item, .home-act, .scan-mode, .qs-clear, .scan-hero {
+  transition-timing-function: var(--motion-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active:not(:disabled), .chip:active, .svc:active, .home-act:active,
+.scan-mode:active, .qs-clear:active, .scan-hero:active {
+  transform: translateY(1px) scale(.985);
+}
+.scan-mode:active { transform: scale(.97); }
+.scan-hero:active { box-shadow: 0 12px 26px rgba(15, 118, 110, .24); }
+
+.btn:focus-visible, .chip:focus-visible, .scan-mode:focus-visible, .qs-clear:focus-visible,
+.svc:focus-visible, .quick-card:focus-visible, .home-act:focus-visible, .nav-item:focus-visible,
+.cam-x:focus-visible, .scan-hero:focus-visible {
+  outline: 3px solid var(--brand-2);
+  outline: 3px solid color-mix(in srgb, var(--brand-2) 45%, transparent);
+  outline-offset: 3px;
+}
+
+/* ---------- Tab scan: garis aktif meluncur, panel masuk halus ---------- */
+.scan-modes { position: relative; isolation: isolate; }
+.scan-modes::after { display: none; }
+.scan-mode[aria-selected="true"] { transition: color .2s var(--motion-standard), background .2s var(--motion-standard), box-shadow .2s var(--motion-standard); }
+.mode-panel:not([hidden]) { animation: panelIn .22s var(--motion-enter) both; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Reveal saat masuk viewport (ditandai JS) ---------- */
+[data-reveal] { opacity: 0; transform: translateY(10px); }
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+  transition: opacity .42s var(--motion-enter), transform .42s var(--motion-enter);
+}
+[data-reveal="2"].is-revealed { transition-delay: 50ms; }
+[data-reveal="3"].is-revealed { transition-delay: 100ms; }
+[data-reveal="4"].is-revealed { transition-delay: 150ms; }
+
+/* ---------- Validasi form ---------- */
+.field input[aria-invalid="true"], .field textarea[aria-invalid="true"] {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 3px var(--bad-soft);
+}
+.field .field-error { display: block; margin-top: 4px; color: var(--bad); font-size: 11.5px; font-weight: 600; }
+.field.has-error { animation: fieldNudge .28s var(--motion-standard); }
+@keyframes fieldNudge { 0%, 100% { transform: translateX(0); } 35% { transform: translateX(-3px); } 70% { transform: translateX(3px); } }
+
+/* ---------- Hasil pencarian sebagai perubahan status ---------- */
+#teks-res { transition: box-shadow .2s var(--motion-standard); }
+#teks-res[aria-busy="true"] { min-height: 280px; }
+#teks-res.result-enter { animation: resultEnter .34s var(--motion-enter) both; }
+@keyframes resultEnter { from { opacity: .4; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+#teks-res .result-card, #teks-res .cert-hit, #teks-res .prod-media .pm-fig {
+  transition: border-color .2s var(--motion-standard), box-shadow .2s var(--motion-standard);
+}
+#teks-res .prod-media .pm-fig { animation: mediaIn .3s var(--motion-enter) both; }
+@keyframes mediaIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Status kecil (kamera, hint) berubah tanpa mengagetkan ---------- */
+.scan-note span, #teks-hint, #qr-status, #qr-id-status { transition: color .2s var(--motion-standard), opacity .2s var(--motion-standard); }
+.qr-manual.is-nudge { animation: fieldNudge .3s var(--motion-standard); }
+
+/* ---------- Kartu hasil memakai hierarchy yang ringkas ---------- */
+#teks-res .result-card { margin-top: 12px; }
+#teks-res .proof-strip { margin-bottom: 2px; }
+
+/* ---------- Posisi scroll harus lolos dari topbar lengket ---------- */
+#teks-res, .view > .head, .view > .scan-modes, .view > .grid-an { scroll-margin-top: 88px; }
+@media (max-width: 720px) {
+  #teks-res, .view > .head, .view > .scan-modes { scroll-margin-top: 78px; }
+}
+
+/* ---------- Hanya perangkat dengan kursor presisi yang dapat hover ---------- */
+@media (pointer: fine) and (hover: hover) {
+  .svc:hover, .quick-card:hover, .home-act:hover { transform: translateY(-3px); }
+  .scan-mode:hover { transform: translateY(-1px); }
+  .chip:hover:active { transform: translateY(1px) scale(.985); }
+}
+
+/* ---------- Layar sentuh: target sentuh lega, umpan balik tetap ringan ---------- */
+@media (pointer: coarse) {
+  .chip { min-height: 38px; }
+  .qs-clear { width: 34px; height: 34px; }
+  .scan-mode { min-height: 46px; }
+  .nav-item { min-height: 48px; }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .svc:active, .quick-card:active { transform: scale(.985); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal] { opacity: 1; transform: none; }
+  .scan-modes::after { transition: none; }
+  .field.has-error, .field.has-error input, .qr-manual.is-nudge { animation: none; }
+  #teks-res.result-enter, .mode-panel:not([hidden]), #teks-res .prod-media .pm-fig { animation: none; }
+}

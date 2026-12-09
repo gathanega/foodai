@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="140" viewBox="0 0 520 140" role="img" aria-label="food.ai">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="120" height="120" rx="32" fill="url(#g)"/>
+  <g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M38 56V46a8 8 0 0 1 8-8h10M84 38h10a8 8 0 0 1 8 8v10M102 84v10a8 8 0 0 1-8 8H84M56 102H46a8 8 0 0 1-8-8V84"/>
+    <path d="M52 76c5 8 11 12 18 12s13-4 18-12"/>
+  </g>
+  <circle cx="57" cy="60" r="5" fill="#fff"/>
+  <circle cx="83" cy="60" r="5" fill="#fff"/>
+  <text x="156" y="88" font-family="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="64" font-weight="800" fill="#0b3b37" letter-spacing="-2">food<tspan fill="#0d9488">.ai</tspan></text>
+  <text x="160" y="118" font-family="Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" fill="#5b7470">Cek halal dari QR kemasan</text>
+</svg>

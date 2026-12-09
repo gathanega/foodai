@@ -1,0 +1,17 @@
+# HTTPS lokal untuk akses dari HP di Wi-Fi yang sama.
+# Ganti 10.200.20.91 dengan IP laptop (ipconfig → Wi-Fi → IPv4).
+{
+	local_certs
+	skip_install_trust
+}
+
+# http://IP:8080 dialihkan ke https
+http://10.200.20.91:8080, http://:8080 {
+	redir https://10.200.20.91:8443{uri} permanent
+}
+
+https://10.200.20.91:8443, https://localhost:8443 {
+	tls internal
+	encode gzip
+	reverse_proxy 127.0.0.1:8000
+}

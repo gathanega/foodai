@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "app": {
+      "root": ".",
+      "entrypoint": "Dockerfile.vercel",
+      "runtime": "container",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "ai",
+          "format": "url",
+          "env": "FASTAPI_URL"
+        }
+      ]
+    },
+    "ai": {
+      "root": "fastapi_service",
+      "entrypoint": "Dockerfile",
+      "runtime": "container"
+    }
+  },
+  "rewrites": [
+    { "source": "/predict", "destination": { "service": "ai" } },
+    { "source": "/verify-text", "destination": { "service": "ai" } },
+    { "source": "/kemenag/status", "destination": { "service": "ai" } },
+    { "source": "/classes", "destination": { "service": "ai" } },
+    { "source": "/health", "destination": { "service": "ai" } },
+    { "source": "/(.*)", "destination": { "service": "app" } }
+  ]
+}

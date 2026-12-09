@@ -1,0 +1,22 @@
+# Dataset deteksi elemen kemasan halal (YOLOv8 detect)
+# Struktur:
+#   training/packaging_dataset/images/{train,val}/*.jpg
+#   training/packaging_dataset/labels/{train,val}/*.txt   (bbox YOLO, satu baris per objek)
+#
+# Latih dari root proyek:
+#   python training/train_packaging.py --epochs 100 --imgsz 640
+#
+# Kelas sengaja dibuat sedikit agar mudah dianotasi dan dievaluasi.
+# QR/barcode sebenarnya juga bisa dideteksi OpenCV, tetapi tetap dimasukkan
+# sebagai kelas agar model dapat menemukannya pada foto yang miring/buram.
+
+path: ../packaging_dataset
+train: images/train
+val: images/val
+
+names:
+  0: logo_halal
+  1: qr_code
+  2: barcode
+  3: label_komposisi
+  4: label_gizi
